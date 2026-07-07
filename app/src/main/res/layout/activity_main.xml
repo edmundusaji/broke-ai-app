@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center_horizontal"
+    android:background="#F5F5F5">
+
+    <!-- Judul Aplikasi -->
+    <TextView
+        android:id="@+id/main"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Broke.AI Agent 🤖"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="#333333"
+        android:layout_marginBottom="24dp"
+        android:layout_marginTop="32dp"/>
+
+    <!-- Kotak Pratinjau Foto Struk -->
+    <ImageView
+        android:id="@+id/ivReceiptPreview"
+        android:layout_width="match_parent"
+        android:layout_height="300dp"
+        android:background="#E0E0E0"
+        android:scaleType="centerCrop"
+        android:layout_marginBottom="24dp"/>
+
+    <!-- Tombol Buka Kamera -->
+    <Button
+        android:id="@+id/btnTakePhoto"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="📸 Ambil Foto Struk"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="12dp"/>
+
+    <!-- Tombol Kirim ke Backend -->
+    <Button
+        android:id="@+id/btnSendReceipt"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="🚀 Proses ke Broke.AI"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:enabled="false"
+        android:backgroundTint="#4CAF50"
+        android:layout_marginBottom="32dp"/>
+
+    <!-- Teks Hasil Output AI -->
+    <TextView
+        android:id="@+id/tvResult"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Belum ada data..."
+        android:textSize="16sp"
+        android:textColor="#666666"
+        android:textAlignment="center"/>
+
+
+</LinearLayout>
