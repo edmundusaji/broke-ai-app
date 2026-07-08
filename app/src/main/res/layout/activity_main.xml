@@ -57,6 +57,7 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- KARTU BACKEND -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -88,7 +89,7 @@
                     android:layout_marginTop="8dp"
                     android:autofillHints=""
                     android:backgroundTint="#2E7D67"
-                    android:hint="http://10.0.2.2:8080/api/v1/expense/"
+                    android:hint="http://192.168.x.x:8080/api/v1/expense/"
                     android:inputType="textUri"
                     android:singleLine="true"
                     android:textColor="#151515"
@@ -107,6 +108,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- KARTU STRUK -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -131,6 +133,7 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
+                <!-- Frame Kamera & Preview -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="300dp"
@@ -143,8 +146,18 @@
                         android:layout_height="match_parent"
                         app:implementationMode="compatible"
                         app:scaleType="fillCenter" />
+
+                    <ImageView
+                        android:id="@+id/ivReceiptPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="#201F1D"
+                        android:contentDescription="Preview foto struk"
+                        android:scaleType="fitCenter"
+                        android:visibility="gone" />
                 </FrameLayout>
 
+                <!-- Tombol Kamera & Galeri Bersebelahan -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -155,28 +168,40 @@
                         android:id="@+id/btnTakePhoto"
                         android:layout_width="0dp"
                         android:layout_height="56dp"
-                        android:layout_marginEnd="8dp"
+                        android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:backgroundTint="#2E7D67"
-                        android:text="Ambil foto"
+                        android:text="📸 Kamera"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF" />
 
                     <Button
-                        android:id="@+id/btnSendReceipt"
+                        android:id="@+id/btnGallery"
                         android:layout_width="0dp"
                         android:layout_height="56dp"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:backgroundTint="#151515"
-                        android:enabled="false"
-                        android:text="Kirim struk"
+                        android:backgroundTint="#80674A"
+                        android:text="🖼️ Galeri"
                         android:textAllCaps="false"
                         android:textColor="#FFFFFF" />
                 </LinearLayout>
+
+                <!-- Tombol Submit Penuh -->
+                <Button
+                    android:id="@+id/btnSendReceipt"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="8dp"
+                    android:backgroundTint="#151515"
+                    android:enabled="false"
+                    android:text="🚀 Submit receipt"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- KARTU NOTIFIKASI -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

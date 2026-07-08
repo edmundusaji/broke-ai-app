@@ -5,11 +5,15 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -41,6 +45,7 @@ import kotlin.math.max
 class MainActivity : AppCompatActivity() {
     private lateinit var previewView: PreviewView
     private lateinit var takePhotoButton: Button
+    private lateinit var btnGallery: Button
     private lateinit var sendReceiptButton: Button
     private lateinit var sendNotificationButton: Button
     private lateinit var notificationSettingsButton: Button
@@ -51,11 +56,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var queueCountText: TextView
     private lateinit var notificationStatusText: TextView
     private lateinit var progressBar: ProgressBar
+    private lateinit var ivReceiptPreview: ImageView
 
     private lateinit var repository: ExpenseRepository
     private var imageCapture: ImageCapture? = null
     private var selectedReceiptFile: File? = null
 
+    // Launcher untuk meminta izin Kamera
     private val requestCameraPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
@@ -63,6 +70,15 @@ class MainActivity : AppCompatActivity() {
             startCamera()
         } else {
             showStatus("Kamera ditolak. Tanpa foto, Broke.AI cuma bisa nebak-nebak.")
+        }
+    }
+
+    // Launcher untuk membuka Galeri dan mengambil URI gambar
+    private val pickImageLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            processGalleryImage(uri)
         }
     }
 
@@ -89,6 +105,7 @@ class MainActivity : AppCompatActivity() {
     private fun bindViews() {
         previewView = findViewById(R.id.previewView)
         takePhotoButton = findViewById(R.id.btnTakePhoto)
+        btnGallery = findViewById(R.id.btnGallery) // Bind tombol galeri baru
         sendReceiptButton = findViewById(R.id.btnSendReceipt)
         sendNotificationButton = findViewById(R.id.btnSendNotification)
         notificationSettingsButton = findViewById(R.id.btnOpenNotificationSettings)
@@ -99,6 +116,7 @@ class MainActivity : AppCompatActivity() {
         queueCountText = findViewById(R.id.tvQueueCount)
         notificationStatusText = findViewById(R.id.tvNotificationStatus)
         progressBar = findViewById(R.id.progressBar)
+        ivReceiptPreview = findViewById(R.id.ivReceiptPreview)
     }
 
     private fun setupEdgeToEdge() {
@@ -110,7 +128,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupClicks() {
-        takePhotoButton.setOnClickListener { captureReceipt() }
+        // Logika Tombol Kamera (Jepret vs Batal)
+        takePhotoButton.setOnClickListener {
+            if (selectedReceiptFile == null) {
+                captureReceipt()
+            } else {
+                resetCameraUI()
+                showStatus("Foto dibatalkan. Kamera siap ambil struk yang lebih niat.")
+            }
+        }
+
+        // Logika Tombol Galeri
+        btnGallery.setOnClickListener {
+            // "image/*" artinya kita hanya ingin memilih file berupa gambar dari galeri
+            pickImageLauncher.launch("image/*")
+        }
+
         sendReceiptButton.setOnClickListener { uploadSelectedReceipt() }
         sendNotificationButton.setOnClickListener { uploadManualNotification() }
         notificationSettingsButton.setOnClickListener {
@@ -119,7 +152,7 @@ class MainActivity : AppCompatActivity() {
         saveBaseUrlButton.setOnClickListener {
             ApiClient.saveBaseUrl(this, baseUrlInput.text.toString())
             ExpenseRepository.scheduleQueueWorker(this)
-            showStatus("Backend disimpan. Kalau alamatnya typo, ya nanti duitnya muter di antrean dulu.")
+            showStatus("Backend disimpan. Kalau URL salah, duitnya muter di antrean dulu.")
         }
     }
 
@@ -158,13 +191,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun captureReceipt() {
         val capture = imageCapture ?: run {
-            showStatus("Kamera belum siap. Sabar, bukan cuma saldo yang loading.")
+            showStatus("Kamera belum siap. Sabar...")
             return
         }
 
         setLoading(true)
+        previewView.display?.rotation?.let { rotation ->
+            capture.targetRotation = rotation
+        }
         val rawFile = File(cacheDir, "receipt_raw_${System.currentTimeMillis()}.jpg")
         val outputOptions = ImageCapture.OutputFileOptions.Builder(rawFile).build()
+
         capture.takePicture(
             outputOptions,
             ContextCompat.getMainExecutor(this),
@@ -172,10 +209,11 @@ class MainActivity : AppCompatActivity() {
                 override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
                     lifecycleScope.launch {
                         selectedReceiptFile = withContext(Dispatchers.IO) { compressReceiptImage(rawFile) }
-                        rawFile.delete()
-                        sendReceiptButton.isEnabled = true
+                        rawFile.delete() // Hapus file mentah yang besar
+
+                        showReceiptPreview(selectedReceiptFile!!)
                         setLoading(false)
-                        showStatus("Struk siap dikirim. Ukuran: ${selectedReceiptFile?.length()?.div(1024)} KB")
+                        showStatus("Struk dari kamera siap dikirim. Ukuran: ${selectedReceiptFile?.length()?.div(1024)} KB")
                     }
                 }
 
@@ -187,9 +225,45 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    /**
+     * Mengubah URI dari Galeri menjadi File nyata agar bisa dikompres dan dikirim.
+     */
+    private fun processGalleryImage(uri: Uri) {
+        setLoading(true)
+        lifecycleScope.launch {
+            try {
+                val tempFile = withContext(Dispatchers.IO) { copyUriToFile(uri) }
+                // Gunakan logika kompresi yang sama persis dengan kamera
+                selectedReceiptFile = withContext(Dispatchers.IO) { compressReceiptImage(tempFile) }
+                tempFile.delete() // Bersihkan temp file
+
+                showReceiptPreview(selectedReceiptFile!!)
+                setLoading(false)
+                showStatus("Struk dari galeri siap dikirim. Ukuran: ${selectedReceiptFile?.length()?.div(1024)} KB")
+            } catch (e: Exception) {
+                setLoading(false)
+                showStatus("Gagal memproses gambar galeri: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * Membaca stream dari URI Galeri dan menyalinnya ke file sementara di cache.
+     */
+    private fun copyUriToFile(uri: Uri): File {
+        val inputStream = contentResolver.openInputStream(uri)
+            ?: throw IllegalStateException("Tidak bisa membuka gambar dari Galeri")
+        val tempFile = File(cacheDir, "gallery_raw_${System.currentTimeMillis()}.jpg")
+
+        FileOutputStream(tempFile).use { outputStream ->
+            inputStream.use { it.copyTo(outputStream) }
+        }
+        return tempFile
+    }
+
     private fun uploadSelectedReceipt() {
         val file = selectedReceiptFile ?: run {
-            showStatus("Belum ada struk. Duitnya ada, buktinya belum.")
+            showStatus("Belum ada struk. Foto atau pilih dari galeri dulu!")
             return
         }
 
@@ -198,13 +272,38 @@ class MainActivity : AppCompatActivity() {
             val outcome = withContext(Dispatchers.IO) { repository.uploadReceipt(file) }
             setLoading(false)
             handleUploadOutcome(outcome)
+
             if (outcome is UploadOutcome.Uploaded) {
-                selectedReceiptFile = null
-                sendReceiptButton.isEnabled = false
                 file.delete()
+                resetCameraUI()
+            } else if (outcome is UploadOutcome.Queued) {
+                resetCameraUI()
             }
             refreshQueueCount()
         }
+    }
+
+    // UX: Tampilkan foto yang sudah di-freeze
+    private fun showReceiptPreview(file: File) {
+        ivReceiptPreview.setImageURI(Uri.fromFile(file))
+        previewView.visibility = View.GONE
+        ivReceiptPreview.visibility = View.VISIBLE
+
+        takePhotoButton.text = "❌ Batal"
+        btnGallery.visibility = View.GONE // Sembunyikan tombol galeri saat preview
+        sendReceiptButton.isEnabled = true
+    }
+
+    // UX: Kembalikan layar ke mode kamera hidup
+    private fun resetCameraUI() {
+        selectedReceiptFile = null
+        ivReceiptPreview.setImageDrawable(null)
+        ivReceiptPreview.visibility = View.GONE
+        previewView.visibility = View.VISIBLE
+
+        takePhotoButton.text = "📸 Kamera"
+        btnGallery.visibility = View.VISIBLE // Tampilkan tombol galeri lagi
+        sendReceiptButton.isEnabled = false
     }
 
     private fun uploadManualNotification() {
@@ -250,15 +349,16 @@ class MainActivity : AppCompatActivity() {
     private fun updateNotificationStatus() {
         val enabled = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
         notificationStatusText.text = if (enabled) {
-            "Notification listener aktif"
+            "Notification listener aktif ✅"
         } else {
-            "Notification listener belum aktif"
+            "Notification listener belum aktif ❌"
         }
     }
 
     private fun setLoading(loading: Boolean) {
         progressBar.visibility = if (loading) View.VISIBLE else View.GONE
         takePhotoButton.isEnabled = !loading
+        btnGallery.isEnabled = !loading
         sendNotificationButton.isEnabled = !loading
         saveBaseUrlButton.isEnabled = !loading
         sendReceiptButton.isEnabled = !loading && selectedReceiptFile != null
@@ -275,13 +375,34 @@ class MainActivity : AppCompatActivity() {
         val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
         val bitmap = BitmapFactory.decodeFile(source.absolutePath, options)
             ?: throw IllegalStateException("Foto tidak bisa dibaca.")
+        val uprightBitmap = rotateBitmapFromExif(source, bitmap)
 
         val output = File(cacheDir, "receipt_${System.currentTimeMillis()}.jpg")
         FileOutputStream(output).use { stream ->
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 82, stream)
+            uprightBitmap.compress(Bitmap.CompressFormat.JPEG, 82, stream)
         }
-        bitmap.recycle()
+        if (uprightBitmap !== bitmap) {
+            bitmap.recycle()
+        }
+        uprightBitmap.recycle()
         return output
+    }
+
+    private fun rotateBitmapFromExif(source: File, bitmap: Bitmap): Bitmap {
+        val orientation = ExifInterface(source.absolutePath).getAttributeInt(
+            ExifInterface.TAG_ORIENTATION,
+            ExifInterface.ORIENTATION_NORMAL
+        )
+        val degrees = when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+            else -> 0f
+        }
+        if (degrees == 0f) return bitmap
+
+        val matrix = Matrix().apply { postRotate(degrees) }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 
     private companion object {
