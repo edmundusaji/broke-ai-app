@@ -37,7 +37,7 @@ class ExpenseRepository(private val context: Context) {
             if (response.isSuccessful && response.body() != null) {
                 UploadOutcome.Uploaded(response.body()!!)
             } else {
-                queueReceiptIfNeeded(file, queueOnFailure, "Backend menolak struk (${response.code()}).")
+                queueReceiptIfNeeded(file, queueOnFailure, "Backend menolak struk (${response.code()}). Karena (${response.body()}).")
             }
         } catch (exception: Exception) {
             queueReceiptIfNeeded(file, queueOnFailure, exception.message ?: "Koneksi gagal.")
