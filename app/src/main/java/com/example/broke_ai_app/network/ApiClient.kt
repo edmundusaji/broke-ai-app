@@ -8,7 +8,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object ApiClient {
-    const val DEFAULT_BASE_URL = "http://10.0.2.2:8080/api/v1/expense/"
+    const val DEFAULT_BASE_URL = "http://192.168.1.9:8080/api/v1/expense/"
     private const val PREFS_NAME = "broke_ai_prefs"
     private const val BASE_URL_KEY = "base_url"
 
