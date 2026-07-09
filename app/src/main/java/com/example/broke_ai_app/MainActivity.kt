@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var takePhotoButton: Button
     private lateinit var btnGallery: Button
     private lateinit var sendReceiptButton: Button
-    private lateinit var sendNotificationButton: Button
+    private lateinit var sendManualInput: Button
     private lateinit var notificationSettingsButton: Button
     private lateinit var saveBaseUrlButton: Button
     private lateinit var baseUrlInput: EditText
@@ -129,7 +129,7 @@ class MainActivity : AppCompatActivity() {
         takePhotoButton = findViewById(R.id.btnTakePhoto)
         btnGallery = findViewById(R.id.btnGallery) // Bind tombol galeri baru
         sendReceiptButton = findViewById(R.id.btnSendReceipt)
-        sendNotificationButton = findViewById(R.id.btnSendNotification)
+        sendManualInput = findViewById(R.id.btnSendManualInput)
         notificationSettingsButton = findViewById(R.id.btnOpenNotificationSettings)
         saveBaseUrlButton = findViewById(R.id.btnSaveBaseUrl)
         baseUrlInput = findViewById(R.id.etBaseUrl)
@@ -263,7 +263,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         sendReceiptButton.setOnClickListener { uploadSelectedReceipt() }
-        sendNotificationButton.setOnClickListener { uploadManualNotification() }
+        sendManualInput.setOnClickListener { uploadManualInput() }
         notificationSettingsButton.setOnClickListener {
             startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
@@ -428,7 +428,7 @@ class MainActivity : AppCompatActivity() {
         sendReceiptButton.isEnabled = false
     }
 
-    private fun uploadManualNotification() {
+    private fun uploadManualInput() {
         val text = notificationInput.text.toString()
         setLoading(true)
         lifecycleScope.launch {
@@ -487,7 +487,7 @@ class MainActivity : AppCompatActivity() {
         progressBar.visibility = if (loading) View.VISIBLE else View.GONE
         takePhotoButton.isEnabled = !loading
         btnGallery.isEnabled = !loading
-        sendNotificationButton.isEnabled = !loading
+        sendManualInput.isEnabled = !loading
         saveBaseUrlButton.isEnabled = !loading
         sendReceiptButton.isEnabled = !loading && selectedReceiptFile != null
     }

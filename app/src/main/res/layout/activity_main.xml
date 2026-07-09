@@ -328,7 +328,7 @@
                     android:layout_marginTop="12dp"
                     android:backgroundTint="#2E7D67"
                     android:gravity="top|start"
-                    android:hint="Paste notifikasi e-wallet untuk tes"
+                    android:hint="Harga, Tipe Pembayaran, Tipe Pembelian, Tanggal"
                     android:inputType="textMultiLine"
                     android:padding="8dp"
                     android:textColor="#151515"
@@ -336,12 +336,12 @@
                     android:textSize="14sp" />
 
                 <Button
-                    android:id="@+id/btnSendNotification"
+                    android:id="@+id/btnSendManualInput"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="10dp"
                     android:backgroundTint="#151515"
-                    android:text="Kirim notifikasi"
+                    android:text="Manual Input"
                     android:textAllCaps="false"
                     android:textColor="#FFFFFF" />
             </LinearLayout>
