@@ -15,3 +15,13 @@ data class TransactionResponse(
 data class NotificationRequest(
     val text: String
 )
+
+data class CategorySummaryDTO(
+    val kategori: String,
+    val totalAmount: Double
+)
+
+data class ExpenseSummaryResponse(
+    val totalExpense: Double,
+    val categoryBreakdown: List<CategorySummaryDTO>
+)

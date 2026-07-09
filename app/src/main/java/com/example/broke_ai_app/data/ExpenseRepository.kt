@@ -7,6 +7,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.broke_ai_app.network.ApiClient
+import com.example.broke_ai_app.network.ExpenseSummaryResponse
 import com.example.broke_ai_app.network.NotificationRequest
 import com.example.broke_ai_app.network.TransactionResponse
 import com.example.broke_ai_app.worker.UploadQueueWorker
@@ -59,6 +60,16 @@ class ExpenseRepository(private val context: Context) {
             }
         } catch (exception: Exception) {
             queueNotificationIfNeeded(cleanText, queueOnFailure, exception.message ?: "Koneksi gagal.")
+        }
+    }
+
+    suspend fun fetchSummary(month: Int, year: Int): ExpenseSummaryResponse? {
+        return try {
+            val response = ApiClient.create(appContext).getSummary(month, year)
+            if (response.isSuccessful) response.body() else null
+        } catch (e: Exception) {
+            android.util.Log.e("BrokeAI", "Gagal tarik summary: ${e.message}", e)
+            null
         }
     }
 

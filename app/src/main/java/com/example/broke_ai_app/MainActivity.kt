@@ -25,6 +25,11 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.app.NotificationManagerCompat
+import com.github.mikephil.charting.charts.PieChart
+import com.github.mikephil.charting.data.PieData
+import com.github.mikephil.charting.data.PieDataSet
+import com.github.mikephil.charting.data.PieEntry
+import com.github.mikephil.charting.utils.ColorTemplate
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -58,6 +63,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var ivReceiptPreview: ImageView
 
+    // Variabel baru untuk Chart dan Navigasi Waktu
+    private lateinit var pieChart: PieChart
+    private lateinit var tvTotalExpense: TextView
+    private lateinit var tvSelectedMonth: TextView
+    private lateinit var btnPrevMonth: Button
+    private lateinit var btnNextMonth: Button
+
+    // Menahan state bulan dan tahun yang sedang aktif di layar
+    private var selectedMonth: Int = 1
+    private var selectedYear: Int = 2026
+
     private lateinit var repository: ExpenseRepository
     private var imageCapture: ImageCapture? = null
     private var selectedReceiptFile: File? = null
@@ -86,6 +102,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        // Inisialisasi awal ke waktu sistem HP saat ini
+        val calendar = java.util.Calendar.getInstance()
+        selectedMonth = calendar.get(java.util.Calendar.MONTH) + 1
+        selectedYear = calendar.get(java.util.Calendar.YEAR)
+
         repository = ExpenseRepository(applicationContext)
         bindViews()
         setupEdgeToEdge()
@@ -100,6 +121,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         updateNotificationStatus()
         refreshQueueCount()
+        loadChartData() // Load data terbaru setiap buka aplikasi
     }
 
     private fun bindViews() {
@@ -117,6 +139,80 @@ class MainActivity : AppCompatActivity() {
         notificationStatusText = findViewById(R.id.tvNotificationStatus)
         progressBar = findViewById(R.id.progressBar)
         ivReceiptPreview = findViewById(R.id.ivReceiptPreview)
+
+        // Bind UI Chart & Navigasi
+        pieChart = findViewById(R.id.pieChart)
+        tvTotalExpense = findViewById(R.id.tvTotalExpense)
+        tvSelectedMonth = findViewById(R.id.tvSelectedMonth)
+        btnPrevMonth = findViewById(R.id.btnPrevMonth)
+        btnNextMonth = findViewById(R.id.btnNextMonth)
+
+        setupPieChart() // Konfigurasi visual awal
+        updateMonthLabel() // Render tulisan nama bulan awal
+    }
+
+    // --- SETUP VISUAL GRAFIK ---
+    private fun setupPieChart() {
+        pieChart.description.isEnabled = false
+        pieChart.isDrawHoleEnabled = true
+        pieChart.setHoleColor(android.graphics.Color.WHITE)
+        pieChart.setEntryLabelColor(android.graphics.Color.BLACK)
+        pieChart.legend.isEnabled = true
+    }
+
+    private fun updateMonthLabel() {
+        // Tips Pro: Taruh array ini di luar fungsi kalau mau lebih optimal,
+        // tapi untuk sekarang ini sudah oke!
+        val monthNames = arrayOf(
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        )
+        tvSelectedMonth.text = "${monthNames[selectedMonth - 1]} $selectedYear"
+    }
+
+    // 💡 FUNGSI BARU: Memaksa kembali ke bulan ini
+    private fun resetToCurrentMonth() {
+        val calendar = java.util.Calendar.getInstance()
+        selectedMonth = calendar.get(java.util.Calendar.MONTH) + 1
+        selectedYear = calendar.get(java.util.Calendar.YEAR)
+        updateMonthLabel()
+    }
+
+    // --- TARIK DATA DARI BACKEND LALU GAMBAR ---
+    private fun loadChartData() {
+        setLoading(true)
+        lifecycleScope.launch {
+            // Gunakan state dynamic selectedMonth dan selectedYear!
+            val summary = withContext(Dispatchers.IO) {
+                repository.fetchSummary(selectedMonth, selectedYear)
+            }
+
+            if (summary != null) {
+                if (summary.categoryBreakdown.isEmpty()) {
+                    pieChart.clear()
+                    tvTotalExpense.text = "Total: Rp 0 (Bulan ini masih aman!)"
+                } else {
+                    tvTotalExpense.text = "Total Pengeluaran:\n${currencyFormatter.format(summary.totalExpense)}"
+
+                    // Konversi data Backend (DTO) menjadi data PieChart
+                    val entries = summary.categoryBreakdown.map {
+                        PieEntry(it.totalAmount.toFloat(), it.kategori)
+                    }
+
+                    val dataSet = PieDataSet(entries, "")
+                    dataSet.colors = ColorTemplate.MATERIAL_COLORS.toList() // Warna-warni
+                    dataSet.valueTextSize = 14f
+                    dataSet.valueTextColor = android.graphics.Color.BLACK
+
+                    pieChart.data = PieData(dataSet)
+                    pieChart.invalidate() // Wajib agar grafik me-refresh/menggambar ulang
+                }
+            } else {
+                pieChart.clear()
+                tvTotalExpense.text = "Gagal terhubung ke Backend."
+            }
+            setLoading(false)
+        }
     }
 
     private fun setupEdgeToEdge() {
@@ -136,6 +232,28 @@ class MainActivity : AppCompatActivity() {
                 resetCameraUI()
                 showStatus("Foto dibatalkan. Kamera siap ambil struk yang lebih niat.")
             }
+        }
+
+        // Logika Tombol Mundur Bulan
+        btnPrevMonth.setOnClickListener {
+            selectedMonth--
+            if (selectedMonth < 1) {
+                selectedMonth = 12
+                selectedYear--
+            }
+            updateMonthLabel()
+            loadChartData()
+        }
+
+        // Logika Tombol Maju Bulan
+        btnNextMonth.setOnClickListener {
+            selectedMonth++
+            if (selectedMonth > 12) {
+                selectedMonth = 1
+                selectedYear++
+            }
+            updateMonthLabel()
+            loadChartData()
         }
 
         // Logika Tombol Galeri
@@ -276,6 +394,10 @@ class MainActivity : AppCompatActivity() {
             if (outcome is UploadOutcome.Uploaded) {
                 file.delete()
                 resetCameraUI()
+
+                // 💡 REVISI: Kembali ke masa kini sebelum refresh chart!
+                resetToCurrentMonth()
+                loadChartData()
             } else if (outcome is UploadOutcome.Queued) {
                 resetCameraUI()
             }
@@ -313,7 +435,13 @@ class MainActivity : AppCompatActivity() {
             val outcome = withContext(Dispatchers.IO) { repository.uploadNotification(text) }
             setLoading(false)
             handleUploadOutcome(outcome)
-            if (outcome is UploadOutcome.Uploaded) notificationInput.text?.clear()
+            if (outcome is UploadOutcome.Uploaded) {
+                notificationInput.text?.clear()
+
+                // 💡 REVISI: Kembali ke masa kini sebelum refresh chart!
+                resetToCurrentMonth()
+                loadChartData()
+            }
             refreshQueueCount()
         }
     }
