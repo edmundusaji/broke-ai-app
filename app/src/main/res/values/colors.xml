@@ -2,4 +2,19 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="bg_dark_primary">#10171A</color>
+    <color name="bg_dark_secondary">#0B1113</color>
+    <color name="panel_dark">#141D20</color>
+    <color name="panel_stroke">#223034</color>
+    <color name="receipt_paper">#F4EFE1</color>
+    <color name="ink_primary">#2C2A22</color>
+    <color name="ink_faint">#6B6656</color>
+    <color name="accent_gold">#C79A3C</color>
+    <color name="stamp_green">#2C6E49</color>
+    <color name="stamp_red">#B3372C</color>
+    <color name="nav_inactive">#6A7377</color>
+    <color name="category_food">#C79A3C</color>
+    <color name="category_transport">#4F7F6B</color>
+    <color name="category_shopping">#7A5EA8</color>
+    <color name="category_other">#B3372C</color>
 </resources>

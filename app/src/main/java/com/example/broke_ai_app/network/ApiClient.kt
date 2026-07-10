@@ -8,7 +8,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object ApiClient {
-    const val DEFAULT_BASE_URL = "http://192.168.1.9:8080/api/v1/expense/"
+    const val DEFAULT_BASE_URL = "http://192.168.1.9:8080/api/v1/"
     private const val PREFS_NAME = "broke_ai_prefs"
     private const val BASE_URL_KEY = "base_url"
 
@@ -27,6 +27,7 @@ object ApiClient {
     }
 
     fun create(context: Context): BrokeApiService {
+        val sessionManager = SessionManager.get(context)
         val logging = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BASIC
         }
@@ -34,6 +35,17 @@ object ApiClient {
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
+            .addInterceptor { chain ->
+                val requestBuilder = chain.request().newBuilder()
+                sessionManager.token()?.let { token ->
+                    requestBuilder.header("Authorization", "Bearer $token")
+                }
+                val response = chain.proceed(requestBuilder.build())
+                if (response.code == 401) {
+                    sessionManager.onUnauthorized?.invoke()
+                }
+                response
+            }
             .addInterceptor(logging)
             .build()
 
@@ -48,6 +60,9 @@ object ApiClient {
     private fun String.normalizeBaseUrl(): String {
         val trimmed = trim()
         if (trimmed.isBlank()) return DEFAULT_BASE_URL
-        return if (trimmed.endsWith("/")) trimmed else "$trimmed/"
+        val withSlash = if (trimmed.endsWith("/")) trimmed else "$trimmed/"
+        return withSlash
+            .replace("/api/v1/expense/", "/api/v1/")
+            .replace("/api/v1/auth/", "/api/v1/")
     }
 }

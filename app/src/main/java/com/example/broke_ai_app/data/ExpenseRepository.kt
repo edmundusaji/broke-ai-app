@@ -7,8 +7,12 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.broke_ai_app.network.ApiClient
+import com.example.broke_ai_app.network.AuthMessageResponse
 import com.example.broke_ai_app.network.ExpenseSummaryResponse
+import com.example.broke_ai_app.network.LoginRequest
+import com.example.broke_ai_app.network.LoginResponse
 import com.example.broke_ai_app.network.NotificationRequest
+import com.example.broke_ai_app.network.RegisterRequest
 import com.example.broke_ai_app.network.TransactionResponse
 import com.example.broke_ai_app.worker.UploadQueueWorker
 import okhttp3.MediaType.Companion.toMediaType
@@ -26,6 +30,40 @@ class ExpenseRepository(private val context: Context) {
     private val appContext = context.applicationContext
     private val dao = BrokeDatabase.get(appContext).offlineRequestDao()
 
+    suspend fun login(username: String, password: String): Result<LoginResponse> {
+        return runCatching {
+            val response = ApiClient.create(appContext).login(LoginRequest(username.trim(), password))
+            if (response.isSuccessful && response.body() != null) {
+                response.body()!!
+            } else {
+                throw ApiException(response.code(), "Username atau kata sandi salah")
+            }
+        }
+    }
+
+    suspend fun register(
+        name: String,
+        username: String,
+        email: String,
+        password: String
+    ): Result<AuthMessageResponse> {
+        return runCatching {
+            val response = ApiClient.create(appContext).register(
+                RegisterRequest(
+                    namaLengkap = name.trim(),
+                    username = username.trim(),
+                    email = email.trim(),
+                    password = password
+                )
+            )
+            if (response.isSuccessful && response.body() != null) {
+                response.body()!!
+            } else {
+                throw ApiException(response.code(), "Registrasi gagal")
+            }
+        }
+    }
+
     suspend fun uploadReceipt(file: File, queueOnFailure: Boolean = true): UploadOutcome {
         if (!file.exists() || file.length() == 0L) {
             return UploadOutcome.Failed("File struk kosong. Struknya belum sempat jadi bukti.")
@@ -37,6 +75,8 @@ class ExpenseRepository(private val context: Context) {
             val response = ApiClient.create(appContext).uploadReceipt(part)
             if (response.isSuccessful && response.body() != null) {
                 UploadOutcome.Uploaded(response.body()!!)
+            } else if (response.code() == 401) {
+                UploadOutcome.Failed("Sesi berakhir. Masuk ulang sebelum mengirim struk.")
             } else {
                 queueReceiptIfNeeded(file, queueOnFailure, "Backend menolak struk (${response.code()}). Karena (${response.body()}).")
             }
@@ -55,6 +95,8 @@ class ExpenseRepository(private val context: Context) {
             val response = ApiClient.create(appContext).uploadNotification(NotificationRequest(cleanText))
             if (response.isSuccessful && response.body() != null) {
                 UploadOutcome.Uploaded(response.body()!!)
+            } else if (response.code() == 401) {
+                UploadOutcome.Failed("Sesi berakhir. Masuk ulang sebelum input manual.")
             } else {
                 queueNotificationIfNeeded(cleanText, queueOnFailure, "Backend menolak notifikasi (${response.code()}).")
             }
@@ -69,6 +111,16 @@ class ExpenseRepository(private val context: Context) {
             if (response.isSuccessful) response.body() else null
         } catch (e: Exception) {
             android.util.Log.e("BrokeAI", "Gagal tarik summary: ${e.message}", e)
+            null
+        }
+    }
+
+    suspend fun fetchHistory(month: Int, year: Int): List<TransactionResponse>? {
+        return try {
+            val response = ApiClient.create(appContext).getHistory(month, year)
+            if (response.isSuccessful) response.body().orEmpty() else null
+        } catch (e: Exception) {
+            android.util.Log.e("BrokeAI", "Gagal tarik history: ${e.message}", e)
             null
         }
     }
@@ -121,3 +173,5 @@ class ExpenseRepository(private val context: Context) {
         }
     }
 }
+
+class ApiException(val statusCode: Int, message: String) : Exception(message)
