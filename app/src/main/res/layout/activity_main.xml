@@ -4,7 +4,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_dark_primary">
+    android:background="@drawable/bg_app_gradient">
 
     <LinearLayout
         android:id="@+id/appRoot"
@@ -12,49 +12,24 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:gravity="center_vertical"
-            android:paddingStart="22dp"
-            android:paddingEnd="22dp">
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:fontFamily="monospace"
-                android:text="09:41"
-                android:textColor="#D7E2E4"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="▮▮▮  ▭"
-                android:textColor="#D7E2E4"
-                android:textSize="12sp" />
-        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/appBar"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="64dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="22dp"
-            android:paddingEnd="22dp">
+            android:paddingTop="8dp"
+            android:paddingEnd="22dp"
+            android:paddingBottom="4dp">
 
-            <TextView
-                android:layout_width="24dp"
+            <ImageView
+                android:layout_width="28dp"
                 android:layout_height="24dp"
-                android:fontFamily="monospace"
-                android:gravity="center"
-                android:text="♙"
-                android:textColor="@color/accent_gold"
-                android:textSize="18sp" />
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/app_lock_icon"
+                android:src="@drawable/ic_lock" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -161,7 +136,7 @@
                                 style="@style/BrokeReceiptInput"
                                 android:layout_width="0dp"
                                 android:layout_weight="1"
-                                android:hint="••••••••"
+                                android:hint="********"
                                 android:inputType="textPassword" />
 
                             <TextView
@@ -213,7 +188,7 @@
                             android:fontFamily="monospace"
                             android:gravity="center"
                             android:letterSpacing="0.12"
-                            android:text="TERIMA KASIH - DATA TERENKRIPSI LOKAL"
+                            android:text="TERIMA KASIH - SELAMAT MENCATAT!"
                             android:textColor="@color/ink_faint"
                             android:textSize="10sp" />
 
@@ -224,7 +199,7 @@
                             android:layout_marginTop="10dp"
                             android:fontFamily="monospace"
                             android:gravity="center"
-                            android:text="Belum punya akun? Daftar di sini →"
+                            android:text="Belum punya akun? Daftar di sini ->"
                             android:textColor="@color/ink_faint"
                             android:textSize="11sp" />
                     </com.example.broke_ai_app.ui.ReceiptPaperView>
@@ -283,9 +258,9 @@
                         <TextView style="@style/BrokeReceiptLabel" android:text="EMAIL" />
                         <EditText android:id="@+id/etRegisterEmail" style="@style/BrokeReceiptInput" android:hint="rani.k@email.com" android:inputType="textEmailAddress" />
                         <TextView style="@style/BrokeReceiptLabel" android:text="KATA SANDI" />
-                        <EditText android:id="@+id/etRegisterPassword" style="@style/BrokeReceiptInput" android:hint="••••••••" android:inputType="textPassword" />
+                        <EditText android:id="@+id/etRegisterPassword" style="@style/BrokeReceiptInput" android:hint="********" android:inputType="textPassword" />
                         <TextView style="@style/BrokeReceiptLabel" android:text="KONFIRMASI KATA SANDI" />
-                        <EditText android:id="@+id/etRegisterConfirm" style="@style/BrokeReceiptInput" android:hint="••••••••" android:inputType="textPassword" />
+                        <EditText android:id="@+id/etRegisterConfirm" style="@style/BrokeReceiptInput" android:hint="********" android:inputType="textPassword" />
 
                         <TextView
                             android:id="@+id/tvRegisterError"
@@ -323,7 +298,7 @@
                             android:layout_marginTop="10dp"
                             android:fontFamily="monospace"
                             android:gravity="center"
-                            android:text="Sudah punya akun? Masuk di sini →"
+                            android:text="Sudah punya akun? Masuk di sini ->"
                             android:textColor="@color/ink_faint"
                             android:textSize="11sp" />
                     </com.example.broke_ai_app.ui.ReceiptPaperView>
@@ -334,10 +309,11 @@
                 android:id="@+id/homeScreen"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:clipToPadding="false"
                 android:fillViewport="true"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
-                android:paddingBottom="116dp"
+                android:paddingBottom="140dp"
                 android:visibility="gone">
 
                 <LinearLayout
@@ -371,7 +347,9 @@
                             <Button
                                 android:id="@+id/btnPrevMonth"
                                 style="@style/BrokeRoundMiniButton"
-                                android:text="‹" />
+                                android:textColor="@color/white"
+                                android:textStyle="bold"
+                                android:text="&lt;" />
 
                             <TextView
                                 android:id="@+id/tvSelectedMonth"
@@ -387,7 +365,9 @@
                             <Button
                                 android:id="@+id/btnNextMonth"
                                 style="@style/BrokeRoundMiniButton"
-                                android:text="›" />
+                                android:textColor="@color/white"
+                                android:textStyle="bold"
+                                android:text="&gt;" />
                         </LinearLayout>
 
                         <FrameLayout
@@ -410,8 +390,38 @@
                                 android:gravity="center"
                                 android:text="Rp 0\nTOTAL"
                                 android:textColor="@color/receipt_paper"
-                                android:textSize="13sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:id="@+id/emptyChartState"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:visibility="gone">
+
+                                <TextView
+                                    android:id="@+id/tvEmptyChart"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:text="Pengeluaran belum tercatat! 😄"
+                                    android:textColor="@color/receipt_paper"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <Button
+                                    android:id="@+id/btnEmptyScan"
+                                    android:layout_width="150dp"
+                                    android:layout_height="42dp"
+                                    android:layout_marginTop="10dp"
+                                    android:background="@drawable/bg_gold_button"
+                                    android:text="Scan Struk"
+                                    android:textAllCaps="false"
+                                    android:textColor="#161311"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
                         </FrameLayout>
 
                         <LinearLayout
@@ -429,7 +439,7 @@
                             android:background="@drawable/bg_token_badge"
                             android:fontFamily="monospace"
                             android:padding="12dp"
-                            android:text="✓ Authorization: Bearer ... aktif"
+                            android:text="ok Authorization: Bearer ... aktif"
                             android:textColor="#7FD9AC"
                             android:textSize="11sp" />
                     </LinearLayout>
@@ -531,9 +541,9 @@
                     android:background="@drawable/bg_profile_menu"
                     android:orientation="vertical">
 
-                    <TextView style="@style/BrokeProfileMenuItem" android:text="♙   Keamanan &amp; Token JWT                                      ›" />
-                    <TextView style="@style/BrokeProfileMenuItem" android:text="◦   Preferensi Kategori                                      ›" />
-                    <TextView style="@style/BrokeProfileMenuItem" android:text="Bantuan                                                   ›" />
+                    <TextView style="@style/BrokeProfileMenuItem" android:text="[JWT]  Keamanan &amp; Token JWT" />
+                    <TextView style="@style/BrokeProfileMenuItem" android:text="[CAT]  Preferensi Kategori" />
+                    <TextView style="@style/BrokeProfileMenuItem" android:text="[?]    Bantuan" />
                 </LinearLayout>
 
                 <Button
@@ -592,14 +602,13 @@
                     android:layout_height="42dp"
                     android:layout_marginStart="18dp"
                     android:layout_marginTop="14dp"
-                    android:text="‹" />
+                    android:drawableTop="@drawable/ic_chevron_left"
+                    android:text="" />
 
-                <LinearLayout
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="112dp"
                     android:layout_gravity="bottom"
-                    android:gravity="center"
-                    android:orientation="horizontal"
                     android:paddingStart="28dp"
                     android:paddingEnd="28dp"
                     android:paddingBottom="24dp">
@@ -609,25 +618,45 @@
                         style="@style/BrokeRoundMiniButton"
                         android:layout_width="42dp"
                         android:layout_height="42dp"
-                        android:text="▧" />
+                        android:drawableTop="@drawable/ic_gallery"
+                        android:text=""
+                        app:layout_constraintBottom_toBottomOf="@id/btnTakePhoto"
+                        app:layout_constraintEnd_toStartOf="@id/btnTakePhoto"
+                        app:layout_constraintHorizontal_bias="0.35"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="@id/btnTakePhoto" />
 
                     <Button
                         android:id="@+id/btnTakePhoto"
                         android:layout_width="70dp"
                         android:layout_height="70dp"
-                        android:layout_marginStart="72dp"
-                        android:layout_marginEnd="72dp"
                         android:background="@drawable/bg_circle_gold"
+                        android:foreground="@drawable/ic_camera_ink"
+                        android:foregroundGravity="center"
+                        android:gravity="center"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
                         android:text=""
-                        android:textAllCaps="false" />
+                        android:textAllCaps="false"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
                     <Button
                         android:id="@+id/btnFlash"
                         style="@style/BrokeRoundMiniButton"
                         android:layout_width="42dp"
                         android:layout_height="42dp"
-                        android:text="ϟ" />
-                </LinearLayout>
+                        android:drawableTop="@drawable/ic_flash"
+                        android:text=""
+                        app:layout_constraintBottom_toBottomOf="@id/btnTakePhoto"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintHorizontal_bias="0.65"
+                        app:layout_constraintStart_toEndOf="@id/btnTakePhoto"
+                        app:layout_constraintTop_toTopOf="@id/btnTakePhoto" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <Button
                     android:id="@+id/btnSendReceipt"
@@ -654,31 +683,55 @@
             android:background="@color/bg_dark_secondary"
             android:visibility="gone">
 
-            <Button
-                android:id="@+id/navHome"
-                style="@style/BrokeNavButton"
-                android:layout_gravity="start|center_vertical"
-                android:layout_marginStart="40dp"
-                android:text="⌂\nHome" />
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp">
 
-            <Button
-                android:id="@+id/navCamera"
-                android:layout_width="58dp"
-                android:layout_height="58dp"
-                android:layout_gravity="center|top"
-                android:background="@drawable/bg_circle_gold"
-                android:fontFamily="monospace"
-                android:text="▣"
-                android:textAllCaps="false"
-                android:textColor="#161311"
-                android:textSize="22sp" />
+                <Button
+                    android:id="@+id/navHome"
+                    style="@style/BrokeNavButton"
+                    android:drawableTop="@drawable/ic_home"
+                    android:text=""
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/navCamera"
+                    app:layout_constraintHorizontal_bias="0.35"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-            <Button
-                android:id="@+id/navProfile"
-                style="@style/BrokeNavButton"
-                android:layout_gravity="end|center_vertical"
-                android:layout_marginEnd="40dp"
-                android:text="♙\nProfile" />
+                <Button
+                    android:id="@+id/navCamera"
+                    android:layout_width="58dp"
+                    android:layout_height="58dp"
+                    android:background="@drawable/bg_circle_gold"
+                    android:foreground="@drawable/ic_camera_ink"
+                    android:foregroundGravity="center"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:padding="0dp"
+                    android:text=""
+                    android:textAllCaps="false"
+                    android:textColor="#161311"
+                    android:textSize="22sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <Button
+                    android:id="@+id/navProfile"
+                    style="@style/BrokeNavButton"
+                    android:drawableTop="@drawable/ic_person"
+                    android:text=""
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.65"
+                    app:layout_constraintStart_toEndOf="@id/navCamera"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
         </FrameLayout>
     </LinearLayout>
 
@@ -743,15 +796,13 @@
         android:padding="32dp"
         android:visibility="gone">
 
-        <TextView
+        <ImageView
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="@drawable/bg_circle_dark"
-            android:fontFamily="monospace"
-            android:gravity="center"
-            android:text="♙"
-            android:textColor="@color/accent_gold"
-            android:textSize="24sp" />
+            android:contentDescription="@string/app_lock_icon"
+            android:padding="12dp"
+            android:src="@drawable/ic_lock" />
 
         <TextView
             android:layout_width="match_parent"
@@ -764,11 +815,12 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/tvLockDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="401 Unauthorized - token JWT sudah kedaluwarsa. Masuk kembali untuk melihat data transaksimu."
+            android:text="Session Expired. Silakan Login kembali."
             android:textColor="#9AA3A6"
             android:textSize="12sp" />
 

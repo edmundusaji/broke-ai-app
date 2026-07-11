@@ -3,7 +3,9 @@ package com.example.broke_ai_app
 import android.Manifest
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -34,11 +36,11 @@ import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.broke_ai_app.data.ApiException
 import com.example.broke_ai_app.data.ExpenseRepository
 import com.example.broke_ai_app.data.UploadOutcome
-import com.example.broke_ai_app.network.ApiClient
 import com.example.broke_ai_app.network.CategorySummaryDTO
 import com.example.broke_ai_app.network.ExpenseSummaryResponse
 import com.example.broke_ai_app.network.SessionManager
@@ -48,6 +50,7 @@ import com.github.mikephil.charting.data.PieData
 import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -93,6 +96,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var pieChart: PieChart
     private lateinit var tvTotalExpense: TextView
+    private lateinit var emptyChartState: View
+    private lateinit var tvEmptyChart: TextView
+    private lateinit var btnEmptyScan: Button
     private lateinit var tvSelectedMonth: TextView
     private lateinit var tvHistorySubtitle: TextView
     private lateinit var tvTokenBadge: TextView
@@ -149,6 +155,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        hideStatusBar()
 
         repository = ExpenseRepository(applicationContext)
         sessionManager = SessionManager.get(applicationContext)
@@ -159,6 +166,7 @@ class MainActivity : AppCompatActivity() {
         selectedYear = calendar.get(Calendar.YEAR)
 
         bindViews()
+        applyButtonPalette()
         setupEdgeToEdge()
         setupCharts()
         setupClicks()
@@ -207,6 +215,9 @@ class MainActivity : AppCompatActivity() {
 
         pieChart = findViewById(R.id.pieChart)
         tvTotalExpense = findViewById(R.id.tvTotalExpense)
+        emptyChartState = findViewById(R.id.emptyChartState)
+        tvEmptyChart = findViewById(R.id.tvEmptyChart)
+        btnEmptyScan = findViewById(R.id.btnEmptyScan)
         tvSelectedMonth = findViewById(R.id.tvSelectedMonth)
         tvHistorySubtitle = findViewById(R.id.tvHistorySubtitle)
         tvTokenBadge = findViewById(R.id.tvTokenBadge)
@@ -245,14 +256,23 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun hideStatusBar() {
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.statusBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+    }
+
     private fun setupCharts() {
         pieChart.description.isEnabled = false
         pieChart.legend.isEnabled = false
         pieChart.setDrawEntryLabels(false)
+        pieChart.setNoDataText("")
+        pieChart.setNoDataTextColor(Color.TRANSPARENT)
         pieChart.setUsePercentValues(false)
         pieChart.isRotationEnabled = false
         pieChart.isHighlightPerTapEnabled = false
-        pieChart.holeRadius = 52f
+        pieChart.holeRadius = 58f
         pieChart.transparentCircleRadius = 0f
         pieChart.setHoleColor(ContextCompat.getColor(this, R.color.panel_dark))
     }
@@ -283,6 +303,7 @@ class MainActivity : AppCompatActivity() {
             loadDashboard()
         }
         btnOpenManual.setOnClickListener { manualOverlay.visibility = View.VISIBLE }
+        btnEmptyScan.setOnClickListener { showCamera() }
         manualOverlay.setOnClickListener {
             if (it === manualOverlay) manualOverlay.visibility = View.GONE
         }
@@ -304,6 +325,31 @@ class MainActivity : AppCompatActivity() {
         btnGallery.setOnClickListener { pickImageLauncher.launch("image/*") }
         btnFlash.setOnClickListener { toggleFlash() }
         btnSendReceipt.setOnClickListener { uploadSelectedReceipt() }
+    }
+
+    private fun applyButtonPalette() {
+        listOf(
+            btnLogin,
+            btnRegister,
+            btnPrevMonth,
+            btnNextMonth,
+            btnOpenManual,
+            btnEmptyScan,
+            btnSendManualInput,
+            btnLogout,
+            btnRelogin,
+            navHome,
+            navCamera,
+            navProfile,
+            btnCloseCamera,
+            btnGallery,
+            btnTakePhoto,
+            btnFlash,
+            btnSendReceipt
+        ).forEach { button ->
+            button.backgroundTintList = null
+            button.compoundDrawableTintList = null
+        }
     }
 
     private fun showLogin() {
@@ -376,8 +422,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateNav() {
-        navHome.setTextColor(ContextCompat.getColor(this, if (activeScreen == Screen.HOME) R.color.accent_gold else R.color.nav_inactive))
-        navProfile.setTextColor(ContextCompat.getColor(this, if (activeScreen == Screen.PROFILE) R.color.accent_gold else R.color.nav_inactive))
+        val homeColor = ContextCompat.getColor(this, if (activeScreen == Screen.HOME) R.color.accent_gold else R.color.nav_inactive)
+        val profileColor = ContextCompat.getColor(this, if (activeScreen == Screen.PROFILE) R.color.accent_gold else R.color.nav_inactive)
+        navHome.setTextColor(homeColor)
+        navHome.compoundDrawableTintList = ColorStateList.valueOf(homeColor)
+        navProfile.setTextColor(profileColor)
+        navProfile.compoundDrawableTintList = ColorStateList.valueOf(profileColor)
     }
 
     private fun resetAuthVisuals() {
@@ -389,6 +439,8 @@ class MainActivity : AppCompatActivity() {
         btnRegister.text = "DAFTAR"
         btnLogin.isEnabled = true
         btnRegister.isEnabled = true
+        btnLogin.setOnClickListener { login() }
+        btnRegister.setOnClickListener { register() }
     }
 
     private fun login() {
@@ -408,9 +460,11 @@ class MainActivity : AppCompatActivity() {
                 tvLoginStamp.text = "TOKEN TERBIT"
                 tvLoginStamp.setTextColor(ContextCompat.getColor(this@MainActivity, R.color.stamp_green))
                 animateStamp(tvLoginStamp)
-                btnLogin.text = "LANJUT KE HOME →"
-                btnLogin.isEnabled = true
-                btnLogin.setOnClickListener { showHome() }
+                btnLogin.text = "MENYIAPKAN HOME..."
+                delay(2000)
+                if (sessionManager.token() == response.token && activeScreen == Screen.LOGIN) {
+                    showHome()
+                }
             }.onFailure { error ->
                 val message = if ((error as? ApiException)?.statusCode == 401) {
                     "ERROR 401 - Username atau kata sandi salah"
@@ -446,7 +500,7 @@ class MainActivity : AppCompatActivity() {
             val result = withContext(Dispatchers.IO) { repository.register(name, username, email, password) }
             result.onSuccess {
                 animateStamp(tvRegisterStamp)
-                btnRegister.text = "MASUK SEKARANG →"
+                btnRegister.text = "MASUK SEKARANG ->"
                 btnRegister.isEnabled = true
                 btnRegister.setOnClickListener {
                     etLoginUsername.setText(username.trim())
@@ -511,11 +565,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun loadDashboard() {
-        tvTokenBadge.text = "✓ ${sessionManager.bearerPreview()}"
+        val tokenAtStart = sessionManager.token()
+        tvTokenBadge.text = "OK ${sessionManager.bearerPreview()}"
         tvHistorySubtitle.text = "${monthLabel()} - diurutkan terbaru"
         lifecycleScope.launch {
             val summary = withContext(Dispatchers.IO) { repository.fetchSummary(selectedMonth, selectedYear) }
             val history = withContext(Dispatchers.IO) { repository.fetchHistory(selectedMonth, selectedYear) }
+            if (tokenAtStart != sessionManager.token() || activeScreen != Screen.HOME) return@launch
             renderSummary(summary)
             renderHistory(history)
         }
@@ -527,10 +583,18 @@ class MainActivity : AppCompatActivity() {
         tvTotalExpense.text = "${formatCompactRupiah(total)}\nTOTAL"
         if (categories.isEmpty()) {
             pieChart.clear()
+            pieChart.invalidate()
+            tvTotalExpense.visibility = View.GONE
+            emptyChartState.visibility = View.VISIBLE
+            tvEmptyChart.visibility = View.VISIBLE
+            btnEmptyScan.visibility = View.VISIBLE
             legendContainer.removeAllViews()
-            addLegendLine("Belum ada transaksi bulan ini", ContextCompat.getColor(this, R.color.nav_inactive))
             return
         }
+        tvTotalExpense.visibility = View.VISIBLE
+        emptyChartState.visibility = View.GONE
+        tvEmptyChart.visibility = View.GONE
+        btnEmptyScan.visibility = View.GONE
 
         val dataSet = PieDataSet(
             categories.map { PieEntry(it.totalAmount.toFloat(), it.kategori) },
@@ -595,15 +659,6 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(6), 0, 0, 0)
         })
         return row
-    }
-
-    private fun addLegendLine(textValue: String, color: Int) {
-        legendContainer.addView(TextView(this).apply {
-            text = textValue
-            setTextColor(color)
-            textSize = 11f
-            gravity = Gravity.CENTER
-        })
     }
 
     private fun historyItem(transaction: TransactionResponse): View {
@@ -671,18 +726,24 @@ class MainActivity : AppCompatActivity() {
 
     private fun showSessionExpired() {
         sessionManager.clear()
+        lockOverlay.findViewById<TextView?>(R.id.tvLockDescription)?.text = "Session Expired. Silakan Login kembali."
         lockOverlay.visibility = View.VISIBLE
     }
 
     private fun showLockMessage(message: String) {
         lockOverlay.visibility = View.VISIBLE
-        lockOverlay.findViewById<TextView?>(R.id.btnRelogin)?.text = message
+        lockOverlay.findViewById<TextView?>(R.id.tvLockDescription)?.text = message
     }
 
     private fun logout() {
+        sessionManager.onUnauthorized = null
         sessionManager.clear()
         resetCameraUI()
-        showLogin()
+        val restart = Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(restart)
+        finish()
+        overridePendingTransition(0, 0)
     }
 
     private fun startCamera() {
@@ -933,7 +994,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private companion object {
-        val currencyFormatter: NumberFormat = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
+        val currencyFormatter: NumberFormat = NumberFormat.getCurrencyInstance(Locale("id", "ID")).apply {
+            minimumFractionDigits = 0
+            maximumFractionDigits = 0
+        }
         val MONTH_NAMES = arrayOf(
             "Januari", "Februari", "Maret", "April", "Mei", "Juni",
             "Juli", "Agustus", "September", "Oktober", "November", "Desember"

@@ -37,11 +37,12 @@ object ApiClient {
             .writeTimeout(30, TimeUnit.SECONDS)
             .addInterceptor { chain ->
                 val requestBuilder = chain.request().newBuilder()
-                sessionManager.token()?.let { token ->
+                val tokenAtRequest = sessionManager.token()
+                tokenAtRequest?.let { token ->
                     requestBuilder.header("Authorization", "Bearer $token")
                 }
                 val response = chain.proceed(requestBuilder.build())
-                if (response.code == 401) {
+                if (response.code == 401 && tokenAtRequest != null && tokenAtRequest == sessionManager.token()) {
                     sessionManager.onUnauthorized?.invoke()
                 }
                 response
