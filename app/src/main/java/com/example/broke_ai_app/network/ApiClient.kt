@@ -36,11 +36,21 @@ object ApiClient {
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
             .addInterceptor { chain ->
-                val requestBuilder = chain.request().newBuilder()
+                val request = chain.request()
+                val requestPath = request.url.encodedPath
+                val isAuthRequest = requestPath.endsWith("/auth/login") || requestPath.endsWith("/auth/register")
+                val requestBuilder = request.newBuilder()
                 val tokenAtRequest = sessionManager.token()
+
+                if (!isAuthRequest && tokenAtRequest.isNullOrBlank()) {
+                    sessionManager.onUnauthorized?.invoke()
+                    throw IllegalStateException("Authorization token is required for protected endpoints")
+                }
+
                 tokenAtRequest?.let { token ->
                     requestBuilder.header("Authorization", "Bearer $token")
                 }
+
                 val response = chain.proceed(requestBuilder.build())
                 if (response.code == 401 && tokenAtRequest != null && tokenAtRequest == sessionManager.token()) {
                     sessionManager.onUnauthorized?.invoke()

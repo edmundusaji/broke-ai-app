@@ -21,9 +21,11 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.Camera
@@ -116,16 +118,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnLogout: Button
     private lateinit var btnRelogin: Button
 
-    private lateinit var navHome: Button
-    private lateinit var navCamera: Button
-    private lateinit var navProfile: Button
+    private lateinit var navHome: ImageButton
+    private lateinit var navCamera: ImageButton
+    private lateinit var navProfile: ImageButton
 
     private lateinit var previewView: PreviewView
     private lateinit var ivReceiptPreview: ImageView
-    private lateinit var btnTakePhoto: Button
-    private lateinit var btnGallery: Button
-    private lateinit var btnFlash: Button
-    private lateinit var btnCloseCamera: Button
+    private lateinit var btnTakePhoto: ImageButton
+    private lateinit var btnGallery: ImageButton
+    private lateinit var btnFlash: ImageButton
+    private lateinit var btnCloseCamera: ImageButton
     private lateinit var btnSendReceipt: Button
 
     private var selectedMonth: Int = 1
@@ -170,6 +172,7 @@ class MainActivity : AppCompatActivity() {
         setupEdgeToEdge()
         setupCharts()
         setupClicks()
+        setupBackNavigation()
         updateMonthLabel()
 
         if (sessionManager.isLoggedIn()) {
@@ -348,8 +351,19 @@ class MainActivity : AppCompatActivity() {
             btnSendReceipt
         ).forEach { button ->
             button.backgroundTintList = null
-            button.compoundDrawableTintList = null
         }
+    }
+
+    private fun setupBackNavigation() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                when (activeScreen) {
+                    Screen.CAMERA,
+                    Screen.PROFILE -> showHome()
+                    else -> finish()
+                }
+            }
+        })
     }
 
     private fun showLogin() {
@@ -424,10 +438,8 @@ class MainActivity : AppCompatActivity() {
     private fun updateNav() {
         val homeColor = ContextCompat.getColor(this, if (activeScreen == Screen.HOME) R.color.accent_gold else R.color.nav_inactive)
         val profileColor = ContextCompat.getColor(this, if (activeScreen == Screen.PROFILE) R.color.accent_gold else R.color.nav_inactive)
-        navHome.setTextColor(homeColor)
-        navHome.compoundDrawableTintList = ColorStateList.valueOf(homeColor)
-        navProfile.setTextColor(profileColor)
-        navProfile.compoundDrawableTintList = ColorStateList.valueOf(profileColor)
+        navHome.imageTintList = ColorStateList.valueOf(homeColor)
+        navProfile.imageTintList = ColorStateList.valueOf(profileColor)
     }
 
     private fun resetAuthVisuals() {
@@ -774,7 +786,9 @@ class MainActivity : AppCompatActivity() {
     private fun toggleFlash() {
         flashEnabled = !flashEnabled
         camera?.cameraControl?.enableTorch(flashEnabled)
-        btnFlash.setTextColor(ContextCompat.getColor(this, if (flashEnabled) R.color.accent_gold else R.color.receipt_paper))
+        btnFlash.imageTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(this, if (flashEnabled) R.color.accent_gold else R.color.receipt_paper)
+        )
     }
 
     private fun captureReceipt() {
@@ -836,7 +850,7 @@ class MainActivity : AppCompatActivity() {
         ivReceiptPreview.setImageURI(Uri.fromFile(file))
         previewView.visibility = View.GONE
         ivReceiptPreview.visibility = View.VISIBLE
-        btnTakePhoto.text = "Batal"
+        btnTakePhoto.contentDescription = "Batal foto"
         btnGallery.visibility = View.GONE
         btnFlash.visibility = View.GONE
         btnSendReceipt.visibility = View.VISIBLE
@@ -848,7 +862,7 @@ class MainActivity : AppCompatActivity() {
         ivReceiptPreview.setImageDrawable(null)
         ivReceiptPreview.visibility = View.GONE
         previewView.visibility = View.VISIBLE
-        btnTakePhoto.text = ""
+        btnTakePhoto.contentDescription = "Ambil foto"
         btnGallery.visibility = View.VISIBLE
         btnFlash.visibility = View.VISIBLE
         btnSendReceipt.visibility = View.GONE
