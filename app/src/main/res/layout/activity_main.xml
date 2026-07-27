@@ -1,293 +1,839 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F3F0EA"
-    android:fillViewport="true">
+    android:background="@drawable/bg_app_gradient">
 
     <LinearLayout
+        android:id="@+id/appRoot"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingTop="18dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="28dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Broke.AI"
-            android:textColor="#151515"
-            android:textSize="34sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Agent pencatat duit yang kabur diam-diam."
-            android:textColor="#5F5A52"
-            android:textSize="15sp" />
 
         <LinearLayout
+            android:id="@+id/appBar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_height="64dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingStart="22dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="22dp"
+            android:paddingBottom="4dp">
+
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="6dp"
+                android:contentDescription="@string/app_lock_icon"
+                android:src="@drawable/ic_lock" />
 
             <TextView
-                android:id="@+id/tvQueueCount"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Antrean offline: 0"
-                android:textColor="#151515"
-                android:textSize="14sp"
+                android:fontFamily="monospace"
+                android:letterSpacing="0.08"
+                android:text="broke.ai"
+                android:textColor="@color/receipt_paper"
+                android:textSize="15sp"
                 android:textStyle="bold" />
-
-            <ProgressBar
-                android:id="@+id/progressBar"
-                style="?android:attr/progressBarStyleSmall"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:visibility="gone" />
         </LinearLayout>
 
-        <!-- KARTU BACKEND -->
-        <com.google.android.material.card.MaterialCardView
+        <FrameLayout
+            android:id="@+id/stage"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardBackgroundColor="#FFFFFF"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="0dp"
-            app:strokeColor="#D8D0C6"
-            app:strokeWidth="1dp">
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
-            <LinearLayout
+            <ScrollView
+                android:id="@+id/authScroll"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="14dp">
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="20dp">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Backend"
-                    android:textColor="#151515"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <EditText
-                    android:id="@+id/etBaseUrl"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:layout_marginTop="8dp"
-                    android:autofillHints=""
-                    android:backgroundTint="#2E7D67"
-                    android:hint="http://192.168.x.x:8080/api/v1/expense/"
-                    android:inputType="textUri"
-                    android:singleLine="true"
-                    android:textColor="#151515"
-                    android:textColorHint="#8A8178"
-                    android:textSize="14sp" />
-
-                <Button
-                    android:id="@+id/btnSaveBaseUrl"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:layout_marginTop="10dp"
-                    android:backgroundTint="#151515"
-                    android:text="Simpan backend"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- KARTU STRUK -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardBackgroundColor="#FFFFFF"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="0dp"
-            app:strokeColor="#D8D0C6"
-            app:strokeWidth="1dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="14dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Struk"
-                    android:textColor="#151515"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <!-- Frame Kamera & Preview -->
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="300dp"
-                    android:layout_marginTop="10dp"
-                    android:background="#201F1D">
+                    android:layout_height="wrap_content"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="26dp">
 
-                    <androidx.camera.view.PreviewView
-                        android:id="@+id/previewView"
+                    <com.example.broke_ai_app.ui.ReceiptPaperView
+                        android:id="@+id/loginReceipt"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        app:implementationMode="compatible"
-                        app:scaleType="fillCenter" />
+                        android:layout_height="wrap_content">
 
-                    <ImageView
-                        android:id="@+id/ivReceiptPreview"
+                        <TextView
+                            android:id="@+id/tvLoginStamp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end"
+                            android:fontFamily="monospace"
+                            android:paddingStart="10dp"
+                            android:paddingTop="5dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="5dp"
+                            android:rotation="9"
+                            android:text="DITOLAK"
+                            android:textColor="@color/stamp_red"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:gravity="center"
+                            android:letterSpacing="0.18"
+                            android:text="STRUK MASUK"
+                            android:textColor="@color/ink_primary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="monospace"
+                            android:gravity="center"
+                            android:text="No. 000482 - 10 JUL 2026"
+                            android:textColor="@color/ink_faint"
+                            android:textSize="10sp" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="16dp"
+                            android:background="#B9B09A" />
+
+                        <TextView
+                            style="@style/BrokeReceiptLabel"
+                            android:text="USERNAME" />
+
+                        <EditText
+                            android:id="@+id/etLoginUsername"
+                            style="@style/BrokeReceiptInput"
+                            android:hint="nama.pengguna" />
+
+                        <TextView
+                            style="@style/BrokeReceiptLabel"
+                            android:text="KATA SANDI" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <EditText
+                                android:id="@+id/etLoginPassword"
+                                style="@style/BrokeReceiptInput"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:hint="********"
+                                android:inputType="textPassword" />
+
+                            <TextView
+                                android:id="@+id/btnToggleLoginPassword"
+                                android:layout_width="wrap_content"
+                                android:layout_height="48dp"
+                                android:fontFamily="monospace"
+                                android:gravity="center"
+                                android:text="LIHAT"
+                                android:textColor="@color/ink_faint"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvLoginError"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:gravity="center"
+                            android:text="ERROR 401 - Username atau kata sandi salah"
+                            android:textColor="@color/stamp_red"
+                            android:textSize="11sp"
+                            android:visibility="gone" />
+
+                        <Button
+                            android:id="@+id/btnLogin"
+                            style="@style/BrokeReceiptButton"
+                            android:text="MASUK" />
+
+                        <TextView
+                            android:id="@+id/tvLoginHelper"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center"
+                            android:text="Token JWT diterbitkan &amp; disimpan aman di perangkat setelah verifikasi berhasil."
+                            android:textColor="@color/ink_faint"
+                            android:textSize="10sp" />
+
+                        <com.example.broke_ai_app.ui.BarcodeView
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:layout_marginTop="18dp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:fontFamily="monospace"
+                            android:gravity="center"
+                            android:letterSpacing="0.12"
+                            android:text="TERIMA KASIH - SELAMAT MENCATAT!"
+                            android:textColor="@color/ink_faint"
+                            android:textSize="10sp" />
+
+                        <TextView
+                            android:id="@+id/btnShowRegister"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="10dp"
+                            android:fontFamily="monospace"
+                            android:gravity="center"
+                            android:text="Belum punya akun? Daftar di sini ->"
+                            android:textColor="@color/ink_faint"
+                            android:textSize="11sp" />
+                    </com.example.broke_ai_app.ui.ReceiptPaperView>
+
+                    <com.example.broke_ai_app.ui.ReceiptPaperView
+                        android:id="@+id/registerReceipt"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="#201F1D"
-                        android:contentDescription="Preview foto struk"
-                        android:scaleType="fitCenter"
-                        android:visibility="gone" />
+                        android:layout_height="wrap_content"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvRegisterStamp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end"
+                            android:fontFamily="monospace"
+                            android:padding="6dp"
+                            android:rotation="9"
+                            android:text="AKUN DIBUAT"
+                            android:textColor="@color/stamp_green"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:gravity="center"
+                            android:letterSpacing="0.18"
+                            android:text="STRUK DAFTAR"
+                            android:textColor="@color/ink_primary"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="monospace"
+                            android:gravity="center"
+                            android:text="No. 000483 - 10 JUL 2026"
+                            android:textColor="@color/ink_faint"
+                            android:textSize="10sp" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="16dp"
+                            android:background="#B9B09A" />
+
+                        <TextView style="@style/BrokeReceiptLabel" android:text="NAMA LENGKAP" />
+                        <EditText android:id="@+id/etRegisterName" style="@style/BrokeReceiptInput" android:hint="Rani Kusuma" />
+                        <TextView style="@style/BrokeReceiptLabel" android:text="USERNAME" />
+                        <EditText android:id="@+id/etRegisterUsername" style="@style/BrokeReceiptInput" android:hint="rani.k" />
+                        <TextView style="@style/BrokeReceiptLabel" android:text="EMAIL" />
+                        <EditText android:id="@+id/etRegisterEmail" style="@style/BrokeReceiptInput" android:hint="rani.k@email.com" android:inputType="textEmailAddress" />
+                        <TextView style="@style/BrokeReceiptLabel" android:text="KATA SANDI" />
+                        <EditText android:id="@+id/etRegisterPassword" style="@style/BrokeReceiptInput" android:hint="********" android:inputType="textPassword" />
+                        <TextView style="@style/BrokeReceiptLabel" android:text="KONFIRMASI KATA SANDI" />
+                        <EditText android:id="@+id/etRegisterConfirm" style="@style/BrokeReceiptInput" android:hint="********" android:inputType="textPassword" />
+
+                        <TextView
+                            android:id="@+id/tvRegisterError"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:gravity="center"
+                            android:textColor="@color/stamp_red"
+                            android:textSize="11sp"
+                            android:visibility="gone" />
+
+                        <Button
+                            android:id="@+id/btnRegister"
+                            style="@style/BrokeReceiptButton"
+                            android:text="DAFTAR" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:gravity="center"
+                            android:text="Akun baru akan disimpan di tabel User &amp; ditautkan ke setiap transaksi lewat user_id."
+                            android:textColor="@color/ink_faint"
+                            android:textSize="10sp" />
+
+                        <com.example.broke_ai_app.ui.BarcodeView
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:layout_marginTop="18dp" />
+
+                        <TextView
+                            android:id="@+id/btnShowLogin"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="10dp"
+                            android:fontFamily="monospace"
+                            android:gravity="center"
+                            android:text="Sudah punya akun? Masuk di sini ->"
+                            android:textColor="@color/ink_faint"
+                            android:textSize="11sp" />
+                    </com.example.broke_ai_app.ui.ReceiptPaperView>
                 </FrameLayout>
+            </ScrollView>
 
-                <!-- Tombol Kamera & Galeri Bersebelahan -->
+            <ScrollView
+                android:id="@+id/homeScreen"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:fillViewport="true"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:paddingBottom="140dp"
+                android:visibility="gone">
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
+                    android:orientation="vertical"
+                    android:paddingTop="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_panel_dark"
+                        android:orientation="vertical"
+                        android:padding="20dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Ringkasan Pengeluaran"
+                            android:textColor="@color/receipt_paper"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center"
+                            android:orientation="horizontal">
+
+                            <Button
+                                android:id="@+id/btnPrevMonth"
+                                style="@style/BrokeRoundMiniButton"
+                                android:textColor="@color/white"
+                                android:textStyle="bold"
+                                android:text="&lt;" />
+
+                            <TextView
+                                android:id="@+id/tvSelectedMonth"
+                                android:layout_width="128dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="monospace"
+                                android:gravity="center"
+                                android:text="Juli 2026"
+                                android:textColor="@color/receipt_paper"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <Button
+                                android:id="@+id/btnNextMonth"
+                                style="@style/BrokeRoundMiniButton"
+                                android:textColor="@color/white"
+                                android:textStyle="bold"
+                                android:text="&gt;" />
+                        </LinearLayout>
+
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="190dp"
+                            android:layout_marginTop="8dp">
+
+                            <com.github.mikephil.charting.charts.PieChart
+                                android:id="@+id/pieChart"
+                                android:layout_width="190dp"
+                                android:layout_height="190dp"
+                                android:layout_gravity="center" />
+
+                            <TextView
+                                android:id="@+id/tvTotalExpense"
+                                android:layout_width="96dp"
+                                android:layout_height="96dp"
+                                android:layout_gravity="center"
+                                android:fontFamily="monospace"
+                                android:gravity="center"
+                                android:text="Rp 0\nTOTAL"
+                                android:textColor="@color/receipt_paper"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+
+                            <LinearLayout
+                                android:id="@+id/emptyChartState"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:visibility="gone">
+
+                                <TextView
+                                    android:id="@+id/tvEmptyChart"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:text="Pengeluaran belum tercatat! 😄"
+                                    android:textColor="@color/receipt_paper"
+                                    android:textSize="12sp"
+                                    android:textStyle="bold" />
+
+                                <Button
+                                    android:id="@+id/btnEmptyScan"
+                                    android:layout_width="150dp"
+                                    android:layout_height="42dp"
+                                    android:layout_marginTop="10dp"
+                                    android:background="@drawable/bg_gold_button"
+                                    android:text="Scan Struk"
+                                    android:textAllCaps="false"
+                                    android:textColor="#161311"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:id="@+id/legendContainer"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:orientation="vertical" />
+
+                        <TextView
+                            android:id="@+id/tvTokenBadge"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="18dp"
+                            android:background="@drawable/bg_token_badge"
+                            android:fontFamily="monospace"
+                            android:padding="12dp"
+                            android:text="ok Authorization: Bearer ... aktif"
+                            android:textColor="#7FD9AC"
+                            android:textSize="11sp" />
+                    </LinearLayout>
 
                     <Button
-                        android:id="@+id/btnTakePhoto"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="#2E7D67"
-                        android:text="📸 Kamera"
+                        android:id="@+id/btnOpenManual"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/bg_outline_gold_dashed"
+                        android:fontFamily="monospace"
+                        android:text="+ Manual Input"
                         android:textAllCaps="false"
-                        android:textColor="#FFFFFF" />
+                        android:textColor="@color/accent_gold"
+                        android:textStyle="bold" />
 
-                    <Button
-                        android:id="@+id/btnGallery"
-                        android:layout_width="0dp"
-                        android:layout_height="56dp"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        android:backgroundTint="#80674A"
-                        android:text="🖼️ Galeri"
-                        android:textAllCaps="false"
-                        android:textColor="#FFFFFF" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/bg_panel_dark"
+                        android:orientation="vertical"
+                        android:padding="18dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Riwayat Transaksi"
+                            android:textColor="@color/receipt_paper"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvHistorySubtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="Juli 2026 - diurutkan terbaru"
+                            android:textColor="@color/nav_inactive"
+                            android:textSize="10sp" />
+
+                        <LinearLayout
+                            android:id="@+id/historyContainer"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical" />
+                    </LinearLayout>
                 </LinearLayout>
-
-                <!-- Tombol Submit Penuh -->
-                <Button
-                    android:id="@+id/btnSendReceipt"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:layout_marginTop="8dp"
-                    android:backgroundTint="#151515"
-                    android:enabled="false"
-                    android:text="🚀 Submit receipt"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- KARTU NOTIFIKASI -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardBackgroundColor="#FFFFFF"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="0dp"
-            app:strokeColor="#D8D0C6"
-            app:strokeWidth="1dp">
+            </ScrollView>
 
             <LinearLayout
+                android:id="@+id/profileScreen"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:paddingStart="20dp"
+                android:paddingTop="38dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="116dp"
+                android:visibility="gone">
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Notifikasi wallet"
-                    android:textColor="#151515"
-                    android:textSize="16sp"
+                    android:id="@+id/tvAvatar"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:layout_gravity="center_horizontal"
+                    android:background="@drawable/bg_circle_gold"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:text="RK"
+                    android:textColor="#161311"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tvNotificationStatus"
+                    android:id="@+id/tvProfileName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Notification listener belum aktif"
-                    android:textColor="#5F5A52"
-                    android:textSize="14sp" />
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="Rani Kusuma"
+                    android:textColor="@color/receipt_paper"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvProfileEmail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="rani.k@email.com"
+                    android:textColor="@color/nav_inactive"
+                    android:textSize="11sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:background="@drawable/bg_profile_menu"
+                    android:orientation="vertical">
+
+                    <TextView style="@style/BrokeProfileMenuItem" android:text="[JWT]  Keamanan &amp; Token JWT" />
+                    <TextView style="@style/BrokeProfileMenuItem" android:text="[CAT]  Preferensi Kategori" />
+                    <TextView style="@style/BrokeProfileMenuItem" android:text="[?]    Bantuan" />
+                </LinearLayout>
 
                 <Button
-                    android:id="@+id/btnOpenNotificationSettings"
+                    android:id="@+id/btnLogout"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:layout_marginTop="10dp"
-                    android:backgroundTint="#80674A"
-                    android:text="Buka izin notifikasi"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_outline_red"
+                    android:text="Keluar"
                     android:textAllCaps="false"
-                    android:textColor="#FFFFFF" />
-
-                <EditText
-                    android:id="@+id/etNotificationText"
-                    android:layout_width="match_parent"
-                    android:layout_height="120dp"
-                    android:layout_marginTop="12dp"
-                    android:backgroundTint="#2E7D67"
-                    android:gravity="top|start"
-                    android:hint="Paste notifikasi e-wallet untuk tes"
-                    android:inputType="textMultiLine"
-                    android:padding="8dp"
-                    android:textColor="#151515"
-                    android:textColorHint="#8A8178"
-                    android:textSize="14sp" />
-
-                <Button
-                    android:id="@+id/btnSendNotification"
-                    android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:layout_marginTop="10dp"
-                    android:backgroundTint="#151515"
-                    android:text="Kirim notifikasi"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF" />
+                    android:textColor="@color/stamp_red"
+                    android:textStyle="bold" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.card.MaterialCardView
+            <FrameLayout
+                android:id="@+id/cameraScreen"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/bg_dark_secondary"
+                android:visibility="gone">
+
+                <androidx.camera.view.PreviewView
+                    android:id="@+id/previewView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:implementationMode="compatible"
+                    app:scaleType="fillCenter" />
+
+                <ImageView
+                    android:id="@+id/ivReceiptPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/bg_dark_secondary"
+                    android:contentDescription="Preview foto struk"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone" />
+
+                <com.example.broke_ai_app.ui.ScanGuideView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/tvCameraHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="160dp"
+                    android:gravity="center"
+                    android:text="Arahkan kamera ke struk"
+                    android:textColor="@color/receipt_paper"
+                    android:textSize="11sp" />
+
+                <ImageButton
+                    android:id="@+id/btnCloseCamera"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="18dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_circle_dark"
+                    android:contentDescription="Kembali"
+                    android:padding="10dp"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_chevron_left" />
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="112dp"
+                    android:layout_gravity="bottom"
+                    android:paddingStart="28dp"
+                    android:paddingEnd="28dp"
+                    android:paddingBottom="24dp">
+
+                    <ImageButton
+                        android:id="@+id/btnGallery"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_circle_dark"
+                        android:contentDescription="Pilih dari galeri"
+                        android:padding="10dp"
+                        android:scaleType="center"
+                        android:src="@drawable/ic_gallery"
+                        app:layout_constraintBottom_toBottomOf="@id/btnTakePhoto"
+                        app:layout_constraintEnd_toStartOf="@id/btnTakePhoto"
+                        app:layout_constraintHorizontal_bias="0.35"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="@id/btnTakePhoto" />
+
+                    <ImageButton
+                        android:id="@+id/btnTakePhoto"
+                        android:layout_width="70dp"
+                        android:layout_height="70dp"
+                        android:background="@drawable/bg_circle_gold"
+                        android:contentDescription="Ambil foto"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="18dp"
+                        android:scaleType="center"
+                        android:src="@drawable/ic_camera_ink"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <ImageButton
+                        android:id="@+id/btnFlash"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_circle_dark"
+                        android:contentDescription="Lampu flash"
+                        android:padding="10dp"
+                        android:scaleType="center"
+                        android:src="@drawable/ic_flash"
+                        app:layout_constraintBottom_toBottomOf="@id/btnTakePhoto"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintHorizontal_bias="0.65"
+                        app:layout_constraintStart_toEndOf="@id/btnTakePhoto"
+                        app:layout_constraintTop_toTopOf="@id/btnTakePhoto" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <Button
+                    android:id="@+id/btnSendReceipt"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_gravity="bottom"
+                    android:layout_marginStart="28dp"
+                    android:layout_marginEnd="28dp"
+                    android:layout_marginBottom="116dp"
+                    android:background="@drawable/bg_gold_button"
+                    android:enabled="false"
+                    android:text="Submit Receipt"
+                    android:textAllCaps="false"
+                    android:textColor="#161311"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/bottomNav"
             android:layout_width="match_parent"
+            android:layout_height="84dp"
+            android:background="@color/bg_dark_secondary"
+            android:visibility="gone">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp">
+
+                <ImageButton
+                    android:id="@+id/navHome"
+                    style="@style/BrokeNavButton"
+                    android:contentDescription="Home"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_home"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/navCamera"
+                    app:layout_constraintHorizontal_bias="0.35"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <ImageButton
+                    android:id="@+id/navCamera"
+                    android:layout_width="58dp"
+                    android:layout_height="58dp"
+                    android:background="@drawable/bg_circle_gold"
+                    android:contentDescription="Kamera"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:padding="14dp"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_camera_ink"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <ImageButton
+                    android:id="@+id/navProfile"
+                    style="@style/BrokeNavButton"
+                    android:contentDescription="Profile"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_person"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.65"
+                    app:layout_constraintStart_toEndOf="@id/navCamera"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/manualOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#99000000"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="300dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardBackgroundColor="#151515"
-            app:cardCornerRadius="8dp"
-            app:cardElevation="0dp">
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="90dp"
+            android:background="@drawable/bg_panel_dark"
+            android:orientation="vertical"
+            android:padding="22dp">
 
             <TextView
-                android:id="@+id/tvResult"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="96dp"
-                android:padding="16dp"
-                android:text="Belum ada transaksi. Dompet masih pura-pura aman."
-                android:textColor="#FFFFFF"
-                android:textSize="15sp" />
-        </com.google.android.material.card.MaterialCardView>
+                android:text="Input Manual"
+                android:textColor="@color/receipt_paper"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/etNotificationText"
+                android:layout_width="match_parent"
+                android:layout_height="120dp"
+                android:layout_marginTop="14dp"
+                android:background="@color/bg_dark_secondary"
+                android:gravity="top|start"
+                android:hint="Harga, Tipe Pembayaran, Tipe Pembelian, Tanggal"
+                android:inputType="textMultiLine"
+                android:padding="12dp"
+                android:textColor="@color/receipt_paper"
+                android:textColorHint="@color/nav_inactive"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnSendManualInput"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_gold_button"
+                android:text="Input"
+                android:textAllCaps="false"
+                android:textColor="#161311"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/lockOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#EE0B1113"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_circle_dark"
+            android:contentDescription="@string/app_lock_icon"
+            android:padding="12dp"
+            android:src="@drawable/ic_lock" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="Sesi berakhir"
+            android:textColor="@color/receipt_paper"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvLockDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Session Expired. Silakan Login kembali."
+            android:textColor="#9AA3A6"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnRelogin"
+            android:layout_width="150dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_gold_button"
+            android:text="Masuk Ulang"
+            android:textAllCaps="false"
+            android:textColor="#161311"
+            android:textStyle="bold" />
     </LinearLayout>
-</ScrollView>
+</FrameLayout>

@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Broke.AI</string>
+    <string name="app_lock_icon">Lock icon</string>
 </resources>
